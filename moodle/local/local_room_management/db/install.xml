@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<XMLDB PATH="local/room_management/db" VERSION="20250826" COMMENT="XMLDB file for Moodle local/room_management plugin"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="../../../lib/xmldb/xmldb.xsd"
+>
+  <TABLES>
+    <TABLE NAME="local_room_management_rooms" COMMENT="Stores room information">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="room_code" TYPE="char" LENGTH="20" NOTNULL="true" SEQUENCE="false" COMMENT="Unique room code"/>
+        <FIELD NAME="room_name" TYPE="char" LENGTH="255" NOTNULL="true" SEQUENCE="false" COMMENT="Room name"/>
+        <FIELD NAME="capacity" TYPE="int" LENGTH="10" NOTNULL="true" DEFAULT="30" SEQUENCE="false" COMMENT="Maximum capacity"/>
+        <FIELD NAME="location" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Room location/building"/>
+        <FIELD NAME="description" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Room description"/>
+        <FIELD NAME="equipment" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON array of equipment"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="active" SEQUENCE="false" COMMENT="active, maintenance, inactive"/>
+        <FIELD NAME="floor" TYPE="int" LENGTH="3" NOTNULL="false" SEQUENCE="false" COMMENT="Floor number"/>
+        <FIELD NAME="room_type" TYPE="char" LENGTH="50" NOTNULL="true" DEFAULT="classroom" SEQUENCE="false" COMMENT="classroom, lab, meeting, exam"/>
+        <FIELD NAME="features" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="JSON array of special features"/>
+        <FIELD NAME="booking_notes" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Special booking instructions"/>
+        <FIELD NAME="created_by" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="modified_by" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="time_created" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="time_modified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="fk_created_by" TYPE="foreign" FIELDS="created_by" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="fk_modified_by" TYPE="foreign" FIELDS="modified_by" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_room_code" UNIQUE="true" FIELDS="room_code"/>
+        <INDEX NAME="idx_status" UNIQUE="false" FIELDS="status"/>
+        <INDEX NAME="idx_room_type" UNIQUE="false" FIELDS="room_type"/>
+        <INDEX NAME="idx_capacity" UNIQUE="false" FIELDS="capacity"/>
+        <INDEX NAME="idx_location" UNIQUE="false" FIELDS="location"/>
+        <INDEX NAME="idx_created" UNIQUE="false" FIELDS="time_created"/>
+      </INDEXES>
+    </TABLE>
+
+    <TABLE NAME="local_room_management_bookings" COMMENT="Stores room booking information">
+      <FIELDS>
+        <FIELD NAME="id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="true"/>
+        <FIELD NAME="room_id" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="booked_by" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="User who made the booking"/>
+        <FIELD NAME="booking_date" TYPE="char" LENGTH="10" NOTNULL="true" SEQUENCE="false" COMMENT="Date in YYYY-MM-DD format"/>
+        <FIELD NAME="start_time" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="Start time in HH:MM:SS format"/>
+        <FIELD NAME="end_time" TYPE="char" LENGTH="8" NOTNULL="true" SEQUENCE="false" COMMENT="End time in HH:MM:SS format"/>
+        <FIELD NAME="purpose" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Purpose of booking"/>
+        <FIELD NAME="booking_type" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="regular" SEQUENCE="false" COMMENT="regular, exam, meeting, maintenance"/>
+        <FIELD NAME="status" TYPE="char" LENGTH="20" NOTNULL="true" DEFAULT="confirmed" SEQUENCE="false" COMMENT="confirmed, cancelled, completed"/>
+        <FIELD NAME="participants" TYPE="int" LENGTH="10" NOTNULL="false" DEFAULT="0" SEQUENCE="false" COMMENT="Expected number of participants"/>
+        <FIELD NAME="contact_person" TYPE="char" LENGTH="255" NOTNULL="false" SEQUENCE="false" COMMENT="Contact person for the booking"/>
+        <FIELD NAME="contact_phone" TYPE="char" LENGTH="20" NOTNULL="false" SEQUENCE="false" COMMENT="Contact phone number"/>
+        <FIELD NAME="special_requirements" TYPE="text" NOTNULL="false" SEQUENCE="false" COMMENT="Special requirements or notes"/>
+        <FIELD NAME="approved_by" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="User who approved the booking"/>
+        <FIELD NAME="approved_at" TYPE="int" LENGTH="10" NOTNULL="false" SEQUENCE="false" COMMENT="Timestamp when approved"/>
+        <FIELD NAME="time_created" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+        <FIELD NAME="time_modified" TYPE="int" LENGTH="10" NOTNULL="true" SEQUENCE="false"/>
+      </FIELDS>
+      <KEYS>
+        <KEY NAME="primary" TYPE="primary" FIELDS="id"/>
+        <KEY NAME="fk_room_id" TYPE="foreign" FIELDS="room_id" REFTABLE="local_room_management_rooms" REFFIELDS="id"/>
+        <KEY NAME="fk_booked_by" TYPE="foreign" FIELDS="booked_by" REFTABLE="user" REFFIELDS="id"/>
+        <KEY NAME="fk_approved_by" TYPE="foreign" FIELDS="approved_by" REFTABLE="user" REFFIELDS="id"/>
+      </KEYS>
+      <INDEXES>
+        <INDEX NAME="idx_room_date" UNIQUE="false" FIELDS="room_id, booking_date"/>
+        <INDEX NAME="idx_date_time" UNIQUE="false" FIELDS="booking_date, start_time"/>
+        <INDEX NAME="idx_status" UNIQUE="false" FIELDS="status"/>
+        <INDEX NAME="idx_type" UNIQUE="false" FIELDS="booking_type"/>
+        <INDEX NAME="idx_booked_by" UNIQUE="false" FIELDS="booked_by"/>
+        <INDEX NAME="unique_booking" UNIQUE="true" FIELDS="room_id, booking_date, start_time"/>
+      </INDEXES>
+    </TABLE>
+  </TABLES>
+</XMLDB>

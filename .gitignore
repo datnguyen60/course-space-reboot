@@ -1,0 +1,101 @@
+# Database data - NEVER commit database files
+mariadb_data/data/
+moodle_data/
+
+# Moodle generated files and cache
+moodle/cache/
+moodle/localcache/
+moodle/sessions/
+moodle/temp/
+moodle/trashdir/
+moodle/filedir/
+
+# Moodle configuration file (contains sensitive info)
+moodle/config.php
+config.php
+
+# Log files
+*.log
+moodle/admin/cli/*.log
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.env
+
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.buildpath
+.settings/
+
+# Node.js dependencies (if using npm)
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Backup files
+*.bak
+*.backup
+*.orig
+
+# Temporary files
+*.tmp
+*.temp
+
+# Archives
+*.zip
+*.tar.gz
+*.rar
+
+# PHP specific
+*.phpunit.result.cache
+
+# Docker volumes (keep docker-compose.yml but not the persistent data)
+# mariadb_data/ is already excluded above
+
+# Moodle specific files to ignore
+moodle/admin/tool/installaddon/downloads/
+moodle/repository/upload/
+moodle/question/type/stack/stack/
+
+# Keep important files (override some patterns if needed)
+# !moodle/config-dist.php
+
+# Custom plugins development - Keep our development plugins
+# But exclude any downloaded third-party plugins if added later
+# !plugins/
+
+# PHPUnit and Behat
+moodle/phpunit.xml
+moodle/behatdata/
+moodle/behat_dataroot/
+
+# Compiled CSS/JS files (if using grunt/webpack)
+moodle/theme/*/style/
+*.min.js
+*.min.css
+
+# Patch files
+*.patch
+*.diff
+
+# Certificate files (sensitive)
+*.pem
+*.key
+*.crt
+
+# Any sensitive configuration
+.env.local
+.env.production
+secrets.txt
+passwords.txt
